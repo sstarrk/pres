@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Защита практики — Дневник практики</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+        
+        .slide.prev {
+            transform: translateX(-100px);
+        }
+        
+        /* Титульный слайд */
+        .slide-1 {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        .slide-1 h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .slide-1 .subtitle {
+            font-size: 1.5rem;
+            color: #8892b0;
+            margin-bottom: 40px;
+        }
+        
+        .slide-1 .author {
+            font-size: 1.2rem;
+            color: #64ffda;
+            margin-top: 20px;
+        }
+        
+        .slide-1 .date {
+            font-size: 1rem;
+            color: #8892b0;
+            margin-top: 10px;
+        }
+        
+        /* Обычные слайды */
+        .slide-number {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 0.9rem;
+            color: #64ffda;
+            font-family: 'Courier New', monospace;
+        }
+        
+        h2 {
+            font-size: 2.8rem;
+            margin-bottom: 40px;
+            color: #ccd6f6;
+            text-align: center;
+        }
+        
+        .content {
+            max-width: 1000px;
+            width: 100%;
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #64ffda;
+            box-shadow: 0 10px 30px rgba(100, 255, 218, 0.1);
+        }
+        
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        .card h3 {
+            font-size: 1.3rem;
+            color: #64ffda;
+            margin-bottom: 10px;
+        }
+        
+        .card p {
+            color: #8892b0;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .tech-tag {
+            background: rgba(100, 255, 218, 0.1);
+            border: 1px solid #64ffda;
+            color: #64ffda;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .code-block {
+            background: #112240;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #a8b2d1;
+            border-left: 3px solid #64ffda;
+            overflow-x: auto;
+        }
+        
+        .highlight {
+            color: #64ffda;
+        }
+        
+        .structure {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .structure-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .structure-item .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .structure-item .label {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .result-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #a8b2d1;
+        }
+        
+        .result-text ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .result-text li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .result-text li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #64ffda;
+        }
+        
+        .screenshot-placeholder {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(100, 255, 218, 0.3);
+            text-align: center;
+            color: #8892b0;
+        }
+        
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ccd6f6;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-btn:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-color: #64ffda;
+            color: #64ffda;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #64ffda, #667eea);
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .slide-10 {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        .thank-you {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .slide { padding: 30px; }
+            h2 { font-size: 2rem; }
+            .slide-1 h1 { font-size: 2.5rem; }
+            .results { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="presentation">
+        <!-- Слайд 1: Титул -->
+        <div class="slide slide-1 active" data-slide="1">
+            <h1>Дневник практики</h1>
+            <p class="subtitle">Интерактивный справочник по изученным технологиям</p>
+            <p class="author">Проект по практике</p>
+            <p class="date">2026</p>
+        </div>
+        
+        <!-- Слайд 2: Цель -->
+        <div class="slide" data-slide="2">
+            <span class="slide-number">02 / 10</span>
+            <h2>Цель и задачи практики</h2>
+            <div class="content">
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon">🎯</div>
+                        <h3>Цель</h3>
+                        <p>Изучить современные инструменты DevOps и системного администрирования через практическое применение</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">📚</div>
+                        <h3>Задача 1</h3>
+                        <p>Освоить Docker, Linux/Bash, веб-серверы, Python, Git и Active Directory</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🛠</div>
+                        <h3>Задача 2</h3>
+                        <p>Создать единый образовательный ресурс — сайт-конспект с примерами и документацией</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 3: Архитектура -->
+        <div class="slide" data-slide="3">
+            <span class="slide-number">03 / 10</span>
+            <h2>Архитектура проекта</h2>
+            <div class="content">
+                <div class="code-block">
+SITE1/
+├── <span class="highlight">compose.yml</span>      → Docker Compose конфигурация
+├── <span class="highlight">Dockerfile</span>       → Сборка образа приложения
+├── <span class="highlight">index.html</span>       → Главная страница
+├── <span class="highlight">login.html</span>       → Страница авторизации
+├── <span class="highlight">parser.py</span>        → Python-скрипт парсера
+├── <span class="highlight">time.js</span>          → JavaScript модуль времени
+├── <span class="highlight">webhook.py</span>       → Вебхук-обработчик
+└── <span class="highlight">README.md</span>        → Документация проекта
+                </div>
+                <div class="structure">
+                    <div class="structure-item">
+                        <div class="icon">🐳</div>
+                        <div class="label">Docker</div>
+                    </div>
+                    <div class="structure-item">
+                        <div class="icon">🐍</div>
+                        <div class="label">Python</div>
+                    </div>
+                    <div class="structure-item">
+                        <div class="icon">🌐</div>
+                        <div class="label">HTML/JS</div>
+                    </div>
+                    <div class="structure-item">
+                        <div class="icon">📖</div>
+                        <div class="label">Docs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 4: Docker -->
+        <div class="slide" data-slide="4">
+            <span class="slide-number">04 / 10</span>
+            <h2>Docker-контейнеризация</h2>
+            <div class="content">
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon">📦</div>
+                        <h3>Dockerfile</h3>
+                        <p>Инструкции сборки: FROM, RUN, COPY, CMD, EXPOSE, WORKDIR — создание собственного образа</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🔧</div>
+                        <h3>Docker Compose</h3>
+                        <p>Оркестрация контейнеров: порты, volumes, networks, зависимости между сервисами</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🚀</div>
+                        <h3>Образы и контейнеры</h3>
+                        <p>Разница между image и container, команды build, run, управление жизненным циклом</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 5: Linux/Bash -->
+        <div class="slide" data-slide="5">
+            <span class="slide-number">05 / 10</span>
+            <h2>Linux / Bash автоматизация</h2>
+            <div class="content">
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon">📝</div>
+                        <h3>Bash-скрипты</h3>
+                        <p>Написание скриптов: переменные, условия, циклы, обработка аргументов командной строки</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">⏰</div>
+                        <h3>Crontab</h3>
+                        <p>Планировщик задач — автоматический запуск скриптов по расписанию</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">✏️</div>
+                        <h3>sed</h3>
+                        <p>Потоковый редактор — замена текста в файлах через терминал</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🔐</div>
+                        <h3>SSH</h3>
+                        <p>Удалённое подключение к серверу, настройка портов, работа с SSH-ключами</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 6: Веб-серверы -->
+        <div class="slide" data-slide="6">
+            <span class="slide-number">06 / 10</span>
+            <h2>Веб-серверы</h2>
+            <div class="content">
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon">⚡</div>
+                        <h3>Nginx</h3>
+                        <p>Высокопроизводительный веб-сервер и reverse proxy, настройка location и upstream</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🔥</div>
+                        <h3>Apache (httpd)</h3>
+                        <p>Классический веб-сервер, настройка виртуальных хостов, .htaccess</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🔒</div>
+                        <h3>SSL-сертификаты</h3>
+                        <p>Настройка HTTPS, Let's Encrypt, генерация и установка сертификатов</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 7: Python -->
+        <div class="slide" data-slide="7">
+            <span class="slide-number">07 / 10</span>
+            <h2>Python в проекте</h2>
+            <div class="content">
+                <div class="code-block">
+# parser.py — парсинг данных
+# webhook.py — обработка вебхуков
+# Автоматизация рутинных задач
+# Работа с API и файлами
+                </div>
+                <div class="tech-list">
+                    <span class="tech-tag">Парсинг HTML</span>
+                    <span class="tech-tag">Работа с API</span>
+                    <span class="tech-tag">Автоматизация</span>
+                    <span class="tech-tag">Обработка данных</span>
+                    <span class="tech-tag">Вебхуки</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 8: Git -->
+        <div class="slide" data-slide="8">
+            <span class="slide-number">08 / 10</span>
+            <h2>Git и версионирование</h2>
+            <div class="content">
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-icon">📋</div>
+                        <h3>Основы</h3>
+                        <p>init, add, commit, push, pull — базовый рабочий цикл</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🌿</div>
+                        <h3>Ветвление</h3>
+                        <p>branch, merge, rebase, решение конфликтов</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🔄</div>
+                        <h3>Удалённые репозитории</h3>
+                        <p>GitHub, GitLab, клонирование, форки, pull requests</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 9: Результат -->
+        <div class="slide" data-slide="9">
+            <span class="slide-number">09 / 10</span>
+            <h2>Результат работы</h2>
+            <div class="content">
+                <div class="results">
+                    <div class="result-text">
+                        <ul>
+                            <li>Создан полноценный образовательный сайт</li>
+                            <li>Освоены технологии контейнеризации</li>
+                            <li>Написаны Bash-скрипты для автоматизации</li>
+                            <li>Настроены веб-серверы Nginx и Apache</li>
+                            <li>Разработаны Python-скрипты парсеров</li>
+                            <li>Применено версионирование через Git</li>
+                            <li>Проект задокументирован в README</li>
+                        </ul>
+                    </div>
+                    <div class="screenshot-placeholder">
+                        <img src="./image.png" alt="">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 10: Заключение -->
+        <div class="slide slide-10" data-slide="10">
+            <span class="slide-number">10 / 10</span>
+            <div class="thank-you">Спасибо за внимание!</div>
+            <p style="margin-top: 30px; font-size: 1.2rem; color: #8892b0;">
+                Готов ответить на ваши вопросы
+            </p>
+        </div>
+    </div>
+    
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Назад</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Вперёд →</button>
+    </div>
+    
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+        
+        function updateSlide() {
+            document.querySelectorAll('.slide').forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index + 1 === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index + 1 < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+            
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        function changeSlide(direction) {
+            const newSlide = currentSlide + direction;
+            if (newSlide >= 1 && newSlide <= totalSlides) {
+                currentSlide = newSlide;
+                updateSlide();
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+        
+        updateSlide();
+    </script>
+</body>
+</html>
